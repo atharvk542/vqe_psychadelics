@@ -1,0 +1,23 @@
+# Core Qiskit
+qiskit==1.2.4
+qiskit-aer==0.15.1
+
+# Qiskit Nature + Algorithms (these versions are tested together against qiskit 1.2.x)
+qiskit-nature==0.7.2
+qiskit-algorithms==0.3.1
+
+# Classical quantum chemistry backend
+pyscf==2.7.0
+
+# Geometry fetching
+pubchempy==1.0.4
+
+# RDKit for 3D conformer generation + force field optimization
+# Install via conda if pip fails: conda install -c conda-forge rdkit
+rdkit==2024.3.5
+
+# Scientific stack
+numpy==1.26.4
+scipy==1.13.1
+
+matplotlib
