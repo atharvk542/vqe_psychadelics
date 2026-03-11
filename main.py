@@ -16,9 +16,43 @@ from vqe_solver import (
 
 warnings.filterwarnings("ignore")
 
+RUN_VQE = True
+
 MOLECULES = {
     "indole": {
         "pubchem_name": "indole",
+        "charge": 0,
+        "spin": 0,
+        "active_electrons": 4,
+        "active_orbitals": 4,
+        "active_space_candidates": [(4, 4), (6, 6)],
+    },
+    "tryptamine": {
+        "pubchem_name": "tryptamine",
+        "charge": 0,
+        "spin": 0,
+        "active_electrons": 4,
+        "active_orbitals": 4,
+        "active_space_candidates": [(4, 4), (6, 6)],
+    },
+    "dmt": {
+        "pubchem_name": "N,N-Dimethyltryptamine",
+        "charge": 0,
+        "spin": 0,
+        "active_electrons": 4,
+        "active_orbitals": 4,
+        "active_space_candidates": [(4, 4), (6, 6)],
+    },
+    "psilocin": {
+        "pubchem_name": "psilocin",
+        "charge": 0,
+        "spin": 0,
+        "active_electrons": 4,
+        "active_orbitals": 4,
+        "active_space_candidates": [(4, 4), (6, 6)],
+    },
+    "psilocybin": {
+        "pubchem_name": "psilocybin",
         "charge": 0,
         "spin": 0,
         "active_electrons": 4,
@@ -232,31 +266,34 @@ def run_data_workflow() -> dict:
             ],
         }
 
-        print(f"\n  Running VQE with {VQE_ANSATZ_NAME} on {VQE_MAPPER_NAME}...")
-        vqe_result = run_uccsd_vqe(problem)
-        vqe_result = enrich_energy_metrics(
-            vqe_result,
-            exact_reference["total_energy"],
-            baselines["CCSD(T)"],
-        )
-        print(f"    Total energy : {vqe_result['total_energy']:.8f} Ha")
-        print(f"    Ansatz error : {vqe_result['ansatz_error_mha']:.3f} mHa")
-        print(f"    Parameters   : {vqe_result['num_parameters']}")
-        print(f"    Qubits       : {vqe_result['num_qubits']}")
-        print(f"    Initial point: {vqe_result['initial_point']}")
-        if vqe_result["total_error_vs_ccsdt_mha"] is not None:
-            print(
-                "    Total vs CCSD(T): "
-                f"{vqe_result['total_error_vs_ccsdt_mha']:.3f} mHa"
-            )
-
-        all_results[mol_key] = {
+        molecule_results = {
             "baselines": baselines,
             "active_space_scan": active_space_scan,
             "selected_active_space": selected_active_space,
             "exact_reference": exact_reference,
-            "vqe": vqe_result,
         }
+
+        if RUN_VQE:
+            print(f"\n  Running VQE with {VQE_ANSATZ_NAME} on {VQE_MAPPER_NAME}...")
+            vqe_result = run_uccsd_vqe(problem)
+            vqe_result = enrich_energy_metrics(
+                vqe_result,
+                exact_reference["total_energy"],
+                baselines["CCSD(T)"],
+            )
+            print(f"    Total energy : {vqe_result['total_energy']:.8f} Ha")
+            print(f"    Ansatz error : {vqe_result['ansatz_error_mha']:.3f} mHa")
+            print(f"    Parameters   : {vqe_result['num_parameters']}")
+            print(f"    Qubits       : {vqe_result['num_qubits']}")
+            print(f"    Initial point: {vqe_result['initial_point']}")
+            if vqe_result["total_error_vs_ccsdt_mha"] is not None:
+                print(
+                    "    Total vs CCSD(T): "
+                    f"{vqe_result['total_error_vs_ccsdt_mha']:.3f} mHa"
+                )
+            molecule_results["vqe"] = vqe_result
+
+        all_results[mol_key] = molecule_results
 
     return all_results
 
@@ -280,16 +317,21 @@ def print_summary(all_results: dict):
         )
         print(f"  {exact_label:<30} {results['exact_reference']['total_energy']:.8f}")
 
-        vqe_label = f"{results['vqe']['ansatz']} [{results['vqe']['mapper']}]"
-        print(f"  {vqe_label:<30} {results['vqe']['total_energy']:.8f}")
+        if "vqe" in results:
+            vqe_label = f"{results['vqe']['ansatz']} [{results['vqe']['mapper']}]"
+            print(f"  {vqe_label:<30} {results['vqe']['total_energy']:.8f}")
 
 
 def main():
     all_results = run_data_workflow()
     print_summary(all_results)
 
-    print("\n\n  Generating plots...")
-    plot_results(all_results)
+    if RUN_VQE:
+        print("\n\n  Generating plots...")
+        plot_results(all_results)
+    else:
+        print("\n\n  Skipping VQE plots because RUN_VQE is False.")
+
     return all_results
 
 
